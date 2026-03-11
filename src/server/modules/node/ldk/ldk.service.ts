@@ -660,12 +660,38 @@ export class LdkService {
   }
 
   async payViaPaymentDetails(
-    _account: EnrichedAccount,
-    _options: Omit<PayViaPaymentDetailsArgs, 'lnd' | 'routes'>
-  ): Promise<never> {
-    throw new Error(
-      'payViaPaymentDetails is not supported for LDK server backends'
+    account: EnrichedAccount,
+    options: Omit<PayViaPaymentDetailsArgs, 'lnd' | 'routes'>
+  ) {
+    const client = this.getClient(account);
+    const amountMsat = options.mtokens
+      ? Number(options.mtokens)
+      : (options.tokens || 0) * 1000;
+
+    const res = await client.post<any>(
+      '/SpontaneousSend',
+      'api.SpontaneousSendRequest',
+      'api.SpontaneousSendResponse',
+      {
+        amountMsat,
+        nodeId: options.destination,
+      }
     );
+
+    return {
+      confirmed_at: new Date().toISOString(),
+      fee: 0,
+      fee_mtokens: '0',
+      hops: [],
+      id: res.paymentId,
+      is_confirmed: true,
+      is_outgoing: true,
+      mtokens: String(amountMsat),
+      safe_fee: 0,
+      safe_tokens: Math.floor(amountMsat / 1000),
+      secret: '',
+      tokens: Math.floor(amountMsat / 1000),
+    };
   }
 
   subscribeToInvoice(_account: EnrichedAccount, _id: string): never {
