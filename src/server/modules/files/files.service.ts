@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   AccountConfigType,
   AccountType,
+  BackendType,
   BitcoinNetwork,
   EncodingType,
   ParsedAccount,
@@ -254,7 +255,15 @@ export class FilesService {
       password,
       encrypted,
       twofaSecret,
+      type,
+      apiKey,
     } = resolvedAccount;
+
+    const backendType: BackendType = type === 'ldk' ? 'ldk' : 'lnd';
+
+    if (backendType === 'ldk') {
+      return this.parseLdkAccount(resolvedAccount, index, masterPassword);
+    }
 
     const missingFields: string[] = [];
     if (!name) missingFields.push('name');
@@ -315,7 +324,64 @@ export class FilesService {
       cert: cert || '',
       password: password || masterPassword || '',
       twofaSecret: twofaSecret || '',
+      backendType: 'lnd',
+      apiKey: '',
       ...encryptedProps,
+    };
+  }
+
+  private parseLdkAccount(
+    account: AccountType,
+    index: number,
+    masterPassword: string | null
+  ): ParsedAccount | null {
+    const { name, serverUrl, apiKey, password, certificatePath, twofaSecret } =
+      account;
+
+    const missingFields: string[] = [];
+    if (!name) missingFields.push('name');
+    if (!serverUrl) missingFields.push('server url');
+    if (!apiKey) missingFields.push('apiKey');
+
+    if (missingFields.length > 0) {
+      const text = missingFields.join(', ');
+      this.logger.error(
+        `LDK account in index ${index} is missing the fields ${text}`
+      );
+      return null;
+    }
+
+    if (!password && !masterPassword) {
+      this.logger.error(
+        `You must set a password for LDK account ${name} or set a master password`
+      );
+      return null;
+    }
+
+    const cert = certificatePath ? this.readFile(certificatePath) : null;
+    if (!cert) {
+      this.logger.warn(
+        `No certificate for LDK account ${name}. Make sure you don't need it to connect.`
+      );
+    }
+
+    const hash = getSHA256Hash(
+      JSON.stringify({ name, serverUrl, apiKey, index })
+    );
+
+    return {
+      index,
+      name: name || '',
+      socket: serverUrl || '',
+      hash,
+      macaroon: '',
+      cert: cert || '',
+      password: password || masterPassword || '',
+      encrypted: false,
+      encryptedMacaroon: '',
+      twofaSecret: twofaSecret || '',
+      backendType: 'ldk',
+      apiKey: apiKey || '',
     };
   }
 

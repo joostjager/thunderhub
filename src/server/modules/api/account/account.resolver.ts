@@ -32,6 +32,7 @@ export class AccountResolver {
         loggedIn: true,
         type: 'sso',
         twofaEnabled: false,
+        backendType: 'lnd',
       };
     }
 
@@ -41,6 +42,7 @@ export class AccountResolver {
       loggedIn: true,
       type: 'server',
       twofaEnabled: !!currentAccount.twofaSecret,
+      backendType: currentAccount.backendType,
     };
   }
 
@@ -67,6 +69,7 @@ export class AccountResolver {
             loggedIn: currentAccount?.hash === key,
             type: key === 'sso' ? 'sso' : 'server',
             twofaEnabled: false,
+            backendType: account.backendType,
           });
         }
       }

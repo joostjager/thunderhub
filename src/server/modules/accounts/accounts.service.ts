@@ -46,6 +46,8 @@ export class AccountsService implements OnModuleInit {
         socket: ssoUrl,
         cert: ssoCert,
         twofaSecret: '',
+        backendType: 'lnd' as const,
+        apiKey: '',
       };
       const { lnd } = authenticatedLndGrpc(sso);
 
@@ -57,10 +59,20 @@ export class AccountsService implements OnModuleInit {
     if (!accounts.length) return;
 
     accounts.forEach(account => {
+      if (account.backendType === 'ldk') {
+        this.accounts[account.hash] = { ...account, lnd: null };
+        this.logger.info(`LDK account ${account.name} initialized`);
+        return;
+      }
+
       const { socket, cert, macaroon } = account;
       const { lnd } = authenticatedLndGrpc({ socket, cert, macaroon });
 
-      this.accounts[account.hash] = { ...account, lnd };
+      this.accounts[account.hash] = {
+        ...account,
+        backendType: 'lnd' as const,
+        lnd,
+      };
     });
   }
 
@@ -75,6 +87,10 @@ export class AccountsService implements OnModuleInit {
 
   updateAccountMacaroon(id: string, macaroon: string): void {
     if (this.accounts?.[id]) {
+      if (this.accounts[id].backendType === 'ldk') {
+        return;
+      }
+
       const { socket, cert } = this.accounts[id];
       const { lnd } = authenticatedLndGrpc({ socket, cert, macaroon });
 

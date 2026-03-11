@@ -66,7 +66,8 @@ export class SubService implements OnApplicationBootstrap {
               for (const key in accounts) {
                 if (accounts.hasOwnProperty(key)) {
                   const account = accounts[key];
-                  if (!account.encrypted) {
+                  // Skip LDK accounts since they don't support gRPC subscriptions
+                  if (!account.encrypted && account.backendType !== 'ldk') {
                     validAccounts.push({ id: account.hash, lnd: account.lnd });
                   }
                 }

@@ -1042,6 +1042,7 @@ export type Route = {
 
 export type ServerAccount = {
   __typename?: 'ServerAccount';
+  backendType?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   loggedIn: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];

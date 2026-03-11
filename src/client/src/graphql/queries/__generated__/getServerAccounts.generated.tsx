@@ -15,6 +15,7 @@ export type GetServerAccountsQuery = {
     id: string;
     loggedIn: boolean;
     type: string;
+    backendType?: string | null;
   }>;
 };
 
@@ -25,6 +26,7 @@ export const GetServerAccountsDocument = gql`
       id
       loggedIn
       type
+      backendType
     }
   }
 `;

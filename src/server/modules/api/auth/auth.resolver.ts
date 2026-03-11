@@ -244,7 +244,14 @@ export class AuthResolver {
     const useHttps = this.configService.get('useHttps');
     const disable2FA = this.configService.get('disable2FA');
 
-    if (account.encrypted) {
+    if (account.backendType === 'ldk') {
+      if (!isCorrectPassword(password, account.password)) {
+        this.logger.error(`Authentication failed - Invalid Password!`);
+        throw new Error('Wrong credentials for login');
+      }
+
+      this.logger.debug(`Correct password for LDK account ${id}`);
+    } else if (account.encrypted) {
       // In development NestJS rebuilds the files so this only works in production env.
       if (!isProduction) {
         const message =

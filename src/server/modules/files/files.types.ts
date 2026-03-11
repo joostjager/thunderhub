@@ -6,6 +6,8 @@ export type BitcoinNetwork =
   | 'testnet4'
   | 'signet';
 
+export type BackendType = 'lnd' | 'ldk';
+
 export type AccountType = {
   name?: string;
   serverUrl?: string;
@@ -18,6 +20,8 @@ export type AccountType = {
   certificate?: string;
   encrypted?: boolean;
   twofaSecret?: string | null;
+  type?: BackendType;
+  apiKey?: string;
 };
 
 export type UnresolvedAccountType = {
@@ -31,6 +35,8 @@ export type UnresolvedAccountType = {
   macaroon?: string;
   certificate?: string;
   encrypted?: boolean | string;
+  type?: BackendType;
+  apiKey?: string;
 };
 
 export type ParsedAccount = {
@@ -44,6 +50,8 @@ export type ParsedAccount = {
   encrypted: boolean;
   encryptedMacaroon: string;
   twofaSecret: string;
+  backendType: BackendType;
+  apiKey: string;
 };
 
 export type AccountConfigType = {

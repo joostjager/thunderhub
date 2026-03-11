@@ -14,6 +14,7 @@ export type GetAccountQuery = {
     loggedIn: boolean;
     type: string;
     twofaEnabled: boolean;
+    backendType?: string | null;
   };
 };
 
@@ -25,6 +26,7 @@ export const GetAccountDocument = gql`
       loggedIn
       type
       twofaEnabled
+      backendType
     }
   }
 `;

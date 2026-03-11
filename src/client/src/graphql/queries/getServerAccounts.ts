@@ -7,6 +7,7 @@ export const GET_SERVER_ACCOUNTS = gql`
       id
       loggedIn
       type
+      backendType
     }
   }
 `;

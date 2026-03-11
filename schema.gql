@@ -728,6 +728,7 @@ type Route {
 }
 
 type ServerAccount {
+  backendType: String
   id: String!
   loggedIn: Boolean!
   name: String!
