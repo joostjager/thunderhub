@@ -53,7 +53,10 @@ function createApolloClient(authToken: string) {
           fields: {
             getInvoices: {
               keyArgs: false,
-              merge(existing = { next: '', invoices: [] }, incoming) {
+              merge(existing = { next: '', invoices: [] }, incoming, { args }) {
+                if (!args?.token) {
+                  return incoming;
+                }
                 return {
                   next: incoming.next,
                   invoices: [...existing.invoices, ...incoming.invoices],
@@ -62,7 +65,10 @@ function createApolloClient(authToken: string) {
             },
             getPayments: {
               keyArgs: false,
-              merge(existing = { next: '', payments: [] }, incoming) {
+              merge(existing = { next: '', payments: [] }, incoming, { args }) {
+                if (!args?.token) {
+                  return incoming;
+                }
                 return {
                   next: incoming.next,
                   payments: [...existing.payments, ...incoming.payments],
